@@ -1,6 +1,12 @@
-import React, { useState, useMemo } from 'react';
-import { Project, GALLERY_CATEGORIES } from '../data/portfolioData';
-import { Eye, ArrowUpRight, Filter, Sparkles, Layers, SlidersHorizontal, X } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import {
+  Project,
+  PROJECT_CATEGORY_GROUPS,
+  CATEGORIZED_ARTWORKS,
+  CategorizedArtwork,
+  ProjectCategoryId,
+} from '../data/portfolioData';
+import { ArrowUpRight, Maximize2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface ProjectsGalleryProps {
   projects: Project[];
@@ -11,237 +17,334 @@ interface ProjectsGalleryProps {
   onOpenProjectModal: (project: Project) => void;
 }
 
+const CATEGORY_COVER_IMAGES: Record<ProjectCategoryId, { image: string; alt: string }> = {
+  'youtube-thumbnails': {
+    image: '/assets/aistudio/IMG-20261105-WA0008_afe73175.jpg',
+    alt: 'YouTube Thumbnails cover artwork',
+  },
+  'cafe-food-branding': {
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_3.29.05_AM_8e6fd28b.jpeg',
+    alt: 'Cafe & Food Branding cover artwork',
+  },
+  'commercial-creative': {
+    image: '/assets/aistudio/Picsart_26-12-15_03-33-45-003.jpg_b7e154de.jpeg',
+    alt: 'Commercial & Creative Designs cover artwork',
+  },
+};
+
 export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
-  projects,
-  activeCategory,
-  onSelectCategory,
   activeSoftwareFilter,
   onClearSoftwareFilter,
-  onOpenProjectModal,
 }) => {
-  // Filter logic: apply both category tab filter and software skill filter
-  const filteredProjects = useMemo(() => {
-    return projects.filter((project) => {
-      // 1. Category check
-      const matchesCategory =
-        activeCategory === 'All Projects' ||
-        project.category === activeCategory ||
-        project.categories.includes(activeCategory);
+  const [openCategoryId, setOpenCategoryId] = useState<ProjectCategoryId | null>(null);
+  const [lightboxArtworkId, setLightboxArtworkId] = useState<string | null>(null);
 
-      // 2. Software filter check (if user clicked a software logo in section 3)
-      const matchesSoftware =
-        !activeSoftwareFilter ||
-        activeSoftwareFilter === 'ALL' ||
-        project.software.some((s) =>
-          s.toLowerCase().includes(activeSoftwareFilter.toLowerCase())
-        ) ||
-        (activeSoftwareFilter === 'Figma' && project.category === 'UI/UX Design') ||
-        (activeSoftwareFilter === 'Premiere Pro' && project.category === 'Video Editing') ||
-        (activeSoftwareFilter === 'CapCut' && project.category === 'Video Editing') ||
-        (activeSoftwareFilter === 'DaVinci Resolve' && project.category === 'Video Editing') ||
-        (activeSoftwareFilter === 'Photoshop' && (project.category === 'Graphic Design' || project.category === 'YouTube Thumbnails')) ||
-        (activeSoftwareFilter === 'Picsart' && (project.category === 'Creative Projects' || project.category === 'YouTube Thumbnails'));
+  // Open the relevant category gallery when a visitor selects a tool in Software Skills
+  useEffect(() => {
+    if (!activeSoftwareFilter || activeSoftwareFilter === 'ALL') return;
+    const query = activeSoftwareFilter.toLowerCase();
+    const matchedArtwork = CATEGORIZED_ARTWORKS.find((item) =>
+      item.software.some((sw) => sw.toLowerCase().includes(query))
+    );
+    if (matchedArtwork) {
+      setOpenCategoryId(matchedArtwork.categoryId);
+    }
+  }, [activeSoftwareFilter]);
 
-      return matchesCategory && matchesSoftware;
-    });
-  }, [projects, activeCategory, activeSoftwareFilter]);
+  const activeCategoryGroup = useMemo(
+    () => PROJECT_CATEGORY_GROUPS.find((g) => g.id === openCategoryId) || null,
+    [openCategoryId]
+  );
+
+  const activeCategoryArtworks: CategorizedArtwork[] = useMemo(() => {
+    if (!openCategoryId) return [];
+    return CATEGORIZED_ARTWORKS.filter((item) => item.categoryId === openCategoryId);
+  }, [openCategoryId]);
+
+  const activeLightboxIndex = useMemo(() => {
+    if (!lightboxArtworkId) return -1;
+    return activeCategoryArtworks.findIndex((item) => item.id === lightboxArtworkId);
+  }, [lightboxArtworkId, activeCategoryArtworks]);
+
+  const activeLightboxItem: CategorizedArtwork | null =
+    activeLightboxIndex >= 0 ? activeCategoryArtworks[activeLightboxIndex] : null;
+
+  const handleCloseGallery = useCallback(() => {
+    setLightboxArtworkId(null);
+    setOpenCategoryId(null);
+    if (activeSoftwareFilter) {
+      onClearSoftwareFilter();
+    }
+  }, [activeSoftwareFilter, onClearSoftwareFilter]);
+
+  const handleCloseLightbox = useCallback(() => {
+    setLightboxArtworkId(null);
+  }, []);
+
+  const handleNavigateLightbox = useCallback(
+    (direction: 'prev' | 'next') => {
+      if (activeCategoryArtworks.length <= 1 || activeLightboxIndex === -1) return;
+      const nextIndex =
+        direction === 'next'
+          ? (activeLightboxIndex + 1) % activeCategoryArtworks.length
+          : (activeLightboxIndex - 1 + activeCategoryArtworks.length) %
+            activeCategoryArtworks.length;
+      setLightboxArtworkId(activeCategoryArtworks[nextIndex].id);
+    },
+    [activeLightboxIndex, activeCategoryArtworks]
+  );
+
+  // Lock body scroll and handle Escape / Arrow keys across gallery overlay and lightbox
+  useEffect(() => {
+    if (!openCategoryId) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (lightboxArtworkId) {
+          handleCloseLightbox();
+        } else {
+          handleCloseGallery();
+        }
+      } else if (lightboxArtworkId && e.key === 'ArrowLeft') {
+        handleNavigateLightbox('prev');
+      } else if (lightboxArtworkId && e.key === 'ArrowRight') {
+        handleNavigateLightbox('next');
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = 'unset';
+    };
+  }, [
+    openCategoryId,
+    lightboxArtworkId,
+    handleCloseGallery,
+    handleCloseLightbox,
+    handleNavigateLightbox,
+  ]);
 
   return (
-    <section id="projects" className="py-20 lg:py-28 bg-[#F7F7EC] relative">
+    <section id="projects" className="py-10 sm:py-12 lg:py-14 bg-projects-green-white relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[#356B3D]/15">
-          <div>
-            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-[#356B3D] uppercase">
-              <span className="w-6 h-[2px] bg-[#356B3D]" />
-              <span>Curated Works</span>
-              <span aria-hidden="true">·</span>
-              <span>Original Artwork & Thumbnails</span>
-            </div>
-            <h2 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#1E3A24] uppercase mt-1">
-              MY PROJECTS
-            </h2>
-            <p className="text-base text-[#1C1D1B]/75 mt-2 max-w-xl font-normal">
-              High-CTR YouTube thumbnails, digital campaign creatives, UI interfaces, and motion edits.
-              Click any project to inspect the high-resolution artwork and design rationale.
-            </p>
+        {/* Compact Section Heading */}
+        <div className="pb-6">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-[#2B7336] uppercase">
+            <span className="w-6 h-[2px] bg-[#2B7336]" />
+            <span>Selected Works</span>
           </div>
-
-          {/* Quick Stats Pill */}
-          <div className="flex items-center gap-4 bg-white px-5 py-3 rounded-2xl border border-[#356B3D]/15 shadow-xs shrink-0">
-            <div>
-              <div className="font-heading text-2xl font-bold text-[#356B3D]">
-                {filteredProjects.length}
-              </div>
-              <div className="text-[11px] font-semibold text-[#1E3A24]/70 uppercase tracking-wider">
-                Displaying Works
-              </div>
-            </div>
-            <div className="h-8 w-px bg-slate-200" />
-            <div>
-              <div className="font-heading text-2xl font-bold text-[#1E3A24]">
-                100%
-              </div>
-              <div className="text-[11px] font-semibold text-[#1E3A24]/70 uppercase tracking-wider">
-                Original Artwork
-              </div>
-            </div>
-          </div>
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#0E3B20] uppercase mt-1">
+            MY PROJECTS
+          </h2>
         </div>
 
-        {/* Filter Controls Bar */}
-        <div className="py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          
-          {/* Category Tabs: Swipeable on mobile, wrapping on laptop */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap max-w-full scrollbar-none">
-            {GALLERY_CATEGORIES.map((cat) => {
-              const isActive = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => onSelectCategory(cat)}
-                  className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'bg-[#356B3D] text-white shadow-xs scale-102'
-                      : 'bg-white text-[#1E3A24] hover:bg-[#EBF3EA] border border-[#356B3D]/15'
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
+        {/* Exactly 3 Equal Image-Based Category Cover Cards in One Horizontal Row on Desktop */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
+          {PROJECT_CATEGORY_GROUPS.map((group) => {
+            const cover = CATEGORY_COVER_IMAGES[group.id];
 
-          {/* Active Software Filter Pill if set */}
-          {activeSoftwareFilter && activeSoftwareFilter !== 'ALL' && (
-            <div className="flex items-center gap-2 self-start sm:self-auto bg-[#EBF3EA] border border-[#356B3D]/30 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#1E3A24]">
-              <span>Tool Filter: <strong>{activeSoftwareFilter}</strong></span>
+            return (
               <button
-                onClick={onClearSoftwareFilter}
-                className="p-1 hover:bg-[#356B3D] hover:text-white rounded-full transition-colors"
-                title="Clear software filter"
+                key={group.id}
+                type="button"
+                onClick={() => setOpenCategoryId(group.id)}
+                aria-label={`Open ${group.title} gallery`}
+                className="group flex flex-col w-full text-left rounded-2xl overflow-hidden bg-white border border-[#2B7336]/18 shadow-sm hover:shadow-xl hover:border-[#2B7336]/45 transition-all duration-300 hover:-translate-y-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B7336]"
               >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-
-        </div>
-
-        {/* Main Gallery Grid */}
-        {filteredProjects.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 pt-4">
-            {filteredProjects.map((project, index) => (
-              <div
-                key={project.id}
-                onClick={() => onOpenProjectModal(project)}
-                className="group relative bg-white rounded-2xl overflow-hidden border border-[#356B3D]/15 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer transform hover:-translate-y-1.5"
-              >
-                {/* Image Container with Proper Proportions */}
-                <div className="relative aspect-video w-full overflow-hidden bg-[#1E3A24]/10">
+                {/* Dominant Cover Artwork */}
+                <div className="relative aspect-[5/4] w-full overflow-hidden bg-[#0E3B20]/5">
                   <img
-                    src={project.thumbnail}
-                    alt={project.title}
-                    loading={index < 4 ? 'eager' : 'lazy'}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    src={cover.image}
+                    alt={cover.alt}
+                    className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     referrerPolicy="no-referrer"
                   />
-
-                  {/* Gradient Scrim on hover */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
-                    <div className="w-full flex items-center justify-between text-white">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                        <Eye className="w-4 h-4" />
-                        <span>Inspect Artwork</span>
+                  {/* Subtle bottom scrim for depth */}
+                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 via-black/20 to-transparent pointer-events-none" />
+                  {/* High-contrast OPEN FOR MORE ↗ cue near bottom of cover image */}
+                  <div className="absolute inset-x-0 bottom-3.5 px-4 flex items-center justify-start pointer-events-none">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0E3B20]/90 group-hover:bg-[#2B7336] border border-white/25 text-white text-xs font-bold tracking-[0.14em] uppercase shadow-md backdrop-blur-xs transition-colors duration-200">
+                      <span>OPEN FOR MORE</span>
+                      <span
+                        aria-hidden="true"
+                        className="inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      >
+                        ↗
                       </span>
-                      <span className="p-2 rounded-lg bg-white/20 backdrop-blur-xs hover:bg-white/40 transition-colors">
-                        <ArrowUpRight className="w-4 h-4 text-white" />
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Category Badge on top */}
-                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                    <span className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider rounded-lg bg-[#1E3A24]/80 text-white backdrop-blur-md shadow-xs">
-                      {project.category}
-                    </span>
-                    {project.figmaUrl && (
-                      <span className="px-2 py-1 text-[11px] font-bold rounded-lg bg-[#0ACF83] text-white backdrop-blur-md shadow-xs">
-                        Figma
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Performance metric badge if available */}
-                  {project.metrics && (
-                    <div className="absolute top-3 right-3">
-                      <span className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-emerald-600/90 text-white backdrop-blur-md shadow-xs">
-                        {project.metrics.split(' ')[0]}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Card Info Footer */}
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-3 bg-white">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#75A66B] uppercase tracking-wider">
-                      <span>{project.year}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="truncate">{project.client || 'Creative Showcase'}</span>
-                    </div>
-
-                    <h3 className="font-heading text-xl font-bold tracking-tight text-[#1E3A24] group-hover:text-[#356B3D] transition-colors mt-1 line-clamp-2">
-                      {project.title}
-                    </h3>
-                  </div>
-
-                  {/* Software used pills */}
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {project.software.map((sw) => (
-                        <span
-                          key={sw}
-                          className="px-2 py-0.5 text-[11px] font-medium text-slate-600 bg-slate-100 rounded-md"
-                        >
-                          {sw}
-                        </span>
-                      ))}
-                    </div>
-
-                    <span className="text-xs font-semibold text-[#356B3D] inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      <span>View</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
                 </div>
-              </div>
-            ))}
+
+                {/* Clean Category Title Strip */}
+                <div className="px-5 py-4 bg-white border-t border-[#2B7336]/12 flex items-center justify-between gap-3">
+                  <h3 className="font-heading text-lg sm:text-xl font-bold tracking-tight text-[#0E3B20] group-hover:text-[#2B7336] transition-colors uppercase truncate">
+                    {group.title}
+                  </h3>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="w-5 h-5 text-[#2B7336] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Dedicated Full-Screen Category Gallery Overlay */}
+      {activeCategoryGroup && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeCategoryGroup.title} gallery`}
+          className="fixed inset-0 z-50 bg-[#F6FBF2] flex flex-col"
+        >
+          {/* Sticky Gallery Header */}
+          <div className="shrink-0 bg-white/95 backdrop-blur-md border-b border-[#2B7336]/15">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+              <h3 className="font-heading text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-[#0E3B20] uppercase truncate">
+                {activeCategoryGroup.title}
+              </h3>
+
+              <button
+                type="button"
+                onClick={handleCloseGallery}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0E3B20] hover:bg-[#2B7336] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0"
+                aria-label="Close gallery and return to categories"
+              >
+                <X className="w-4 h-4" />
+                <span>Close</span>
+              </button>
+            </div>
           </div>
-        ) : (
-          /* Empty State */
-          <div className="p-12 text-center rounded-2xl bg-white border border-[#356B3D]/15 my-8">
-            <Layers className="w-10 h-10 text-[#75A66B] mx-auto mb-3" />
-            <h3 className="font-heading text-xl font-bold text-[#1E3A24]">
-              No Projects Found in This Filter
-            </h3>
-            <p className="text-sm text-slate-600 mt-1 max-w-md mx-auto">
-              There are no projects matching both the selected category and software filter.
-            </p>
+
+          {/* Scrollable Responsive Artwork Grid */}
+          <div className="flex-1 overflow-y-auto">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+              <div
+                className={
+                  activeCategoryGroup.aspect === '16:9'
+                    ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5'
+                    : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5'
+                }
+              >
+                {activeCategoryArtworks.map((item) => {
+                  const isLandscape = activeCategoryGroup.aspect === '16:9';
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setLightboxArtworkId(item.id)}
+                      aria-label={`Preview ${item.alt}`}
+                      className="group relative w-full text-left rounded-xl overflow-hidden bg-white border border-[#2B7336]/18 shadow-xs hover:shadow-lg hover:border-[#2B7336]/45 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B7336]"
+                    >
+                      <div
+                        className={
+                          isLandscape
+                            ? 'relative aspect-video w-full overflow-hidden bg-[#0E3B20]/5'
+                            : 'relative aspect-[4/5] w-full overflow-hidden bg-[#F3F8EE]'
+                        }
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.alt}
+                          loading="lazy"
+                          className={
+                            isLandscape
+                              ? 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]'
+                              : 'w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.015]'
+                          }
+                          referrerPolicy="no-referrer"
+                        />
+
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-200 pointer-events-none" />
+                        <span className="absolute bottom-2.5 right-2.5 p-2 rounded-lg bg-[#0E3B20]/85 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-sm pointer-events-none">
+                          <Maximize2 className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Full-Size Artwork Lightbox */}
+      {activeLightboxItem && activeCategoryGroup && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full-size artwork preview"
+          className="fixed inset-0 z-[60] bg-black/92 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6"
+          onClick={handleCloseLightbox}
+        >
+          <div
+            className="w-full max-w-5xl flex items-center justify-between text-white mb-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold tracking-wide">
+              <span className="uppercase font-heading tracking-wider">
+                {activeCategoryGroup.title}
+              </span>
+              <span className="text-white/40" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-white/75 tabular-nums text-xs">
+                {activeLightboxIndex + 1} / {activeCategoryArtworks.length}
+              </span>
+            </div>
+
             <button
-              onClick={() => {
-                onSelectCategory('All Projects');
-                onClearSoftwareFilter();
-              }}
-              className="mt-4 px-5 py-2 text-xs font-semibold text-white bg-[#356B3D] rounded-xl hover:bg-[#2B5631] transition-colors"
+              type="button"
+              onClick={handleCloseLightbox}
+              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              aria-label="Close image preview"
             >
-              Reset All Filters
+              <X className="w-5 h-5" />
             </button>
           </div>
-        )}
 
-      </div>
+          <div
+            className="relative w-full max-w-5xl flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {activeCategoryArtworks.length > 1 && (
+              <button
+                type="button"
+                onClick={() => handleNavigateLightbox('prev')}
+                className="absolute left-1 sm:-left-3 z-10 p-2.5 rounded-full bg-black/65 hover:bg-black/85 text-white border border-white/15 transition-colors cursor-pointer"
+                aria-label="Previous artwork"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+            )}
+
+            <img
+              src={activeLightboxItem.image}
+              alt={activeLightboxItem.alt}
+              className="max-h-[82vh] max-w-full w-auto h-auto object-contain rounded-lg shadow-2xl select-none"
+              referrerPolicy="no-referrer"
+            />
+
+            {activeCategoryArtworks.length > 1 && (
+              <button
+                type="button"
+                onClick={() => handleNavigateLightbox('next')}
+                className="absolute right-1 sm:-right-3 z-10 p-2.5 rounded-full bg-black/65 hover:bg-black/85 text-white border border-white/15 transition-colors cursor-pointer"
+                aria-label="Next artwork"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 };

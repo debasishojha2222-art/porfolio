@@ -60,7 +60,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7EC] text-[#1C1D1B] flex flex-col font-sans selection:bg-[#356B3D] selection:text-white">
+    <div className="min-h-screen bg-white text-[#142618] flex flex-col font-sans selection:bg-[#2B7336] selection:text-white">
       {/* Top Navigation */}
       <Navbar onOpenResume={() => setResumeModalOpen(true)} />
 

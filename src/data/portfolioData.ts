@@ -246,3 +246,186 @@ export const GALLERY_CATEGORIES = [
   'Video Editing',
   'Creative Projects',
 ] as const;
+
+export type ProjectCategoryId =
+  | 'youtube-thumbnails'
+  | 'cafe-food-branding'
+  | 'commercial-creative';
+
+export interface CategorizedArtwork {
+  id: string;
+  categoryId: ProjectCategoryId;
+  image: string;
+  alt: string;
+  aspect: '16:9' | '4:5';
+  software: string[];
+}
+
+export interface ProjectCategoryGroup {
+  id: ProjectCategoryId;
+  number: string;
+  title: string;
+  subtitle: string;
+  aspect: '16:9' | '4:5';
+}
+
+export const PROJECT_CATEGORY_GROUPS: ProjectCategoryGroup[] = [
+  {
+    id: 'youtube-thumbnails',
+    number: '01',
+    title: 'YouTube Thumbnails',
+    subtitle: 'Creator, tech, educational & high-impact video thumbnails',
+    aspect: '16:9',
+  },
+  {
+    id: 'cafe-food-branding',
+    number: '02',
+    title: 'Cafe & Food Branding',
+    subtitle: 'Cafe posters, restaurant promotions & food social media creatives',
+    aspect: '4:5',
+  },
+  {
+    id: 'commercial-creative',
+    number: '03',
+    title: 'Commercial & Creative Designs',
+    subtitle: 'Brand advertisements, product campaigns & conceptual posters',
+    aspect: '4:5',
+  },
+];
+
+export const CATEGORIZED_ARTWORKS: CategorizedArtwork[] = [
+  // 01 — YouTube Thumbnails (existing uploaded thumbnails)
+  {
+    id: 'yt-1',
+    categoryId: 'youtube-thumbnails',
+    image: '/assets/aistudio/IMG-20261105-WA0008_afe73175.jpg',
+    alt: 'YouTube thumbnail artwork — Insan Agents',
+    aspect: '16:9',
+    software: ['Photoshop', 'Picsart', 'Google Stitch'],
+  },
+  {
+    id: 'yt-2',
+    categoryId: 'youtube-thumbnails',
+    image: '/assets/aistudio/file_00000000f5988211a309c1308a2a146a_23fe38e3.png',
+    alt: 'YouTube thumbnail artwork — LinkedIn Ads comparison',
+    aspect: '16:9',
+    software: ['Photoshop', 'Picsart'],
+  },
+  {
+    id: 'yt-3',
+    categoryId: 'youtube-thumbnails',
+    image: '/assets/aistudio/file_000000003d487208835903a66a34ceea_7a333489.png',
+    alt: "YouTube thumbnail artwork — Time's Up calendar concept",
+    aspect: '16:9',
+    software: ['Photoshop', 'Picsart'],
+  },
+  {
+    id: 'yt-4',
+    categoryId: 'youtube-thumbnails',
+    image: '/assets/aistudio/file_00000000c11c81fab81cacded985320d_390ae20b.png',
+    alt: 'YouTube thumbnail artwork — Control Your Mind',
+    aspect: '16:9',
+    software: ['Photoshop', 'Picsart'],
+  },
+  {
+    id: 'yt-5',
+    categoryId: 'youtube-thumbnails',
+    image: '/assets/aistudio/file_00000000aa847208bce8666b0dbe5a05_5f4c3f92.png',
+    alt: 'YouTube thumbnail artwork — Tech job market comparison',
+    aspect: '16:9',
+    software: ['Photoshop', 'Picsart'],
+  },
+  {
+    id: 'yt-6',
+    categoryId: 'youtube-thumbnails',
+    image: '/assets/aistudio/file_00000000916882089422bdea3cbf18e6_bb06b6f1.png',
+    alt: "YouTube thumbnail artwork — You're Not Late Yet",
+    aspect: '16:9',
+    software: ['Photoshop', 'Google Stitch'],
+  },
+  {
+    id: 'yt-7',
+    categoryId: 'youtube-thumbnails',
+    image: '/assets/aistudio/file_000000006a3c8208898fd1c574603619_bb19c199.png',
+    alt: 'YouTube thumbnail artwork — Degree concept',
+    aspect: '16:9',
+    software: ['Premiere Pro', 'DaVinci Resolve', 'CapCut', 'Photoshop'],
+  },
+
+  // 02 — Cafe & Food Branding
+  {
+    id: 'food-1',
+    categoryId: 'cafe-food-branding',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_3.28.48_AM_4fdb2926.jpeg',
+    alt: 'Burger, fries, and onion rings social media food branding grid',
+    aspect: '4:5',
+    software: ['Photoshop', 'Picsart'],
+  },
+  {
+    id: 'food-2',
+    categoryId: 'cafe-food-branding',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_3.29.05_AM_8e6fd28b.jpeg',
+    alt: "Aang's Burger Buy 1 Get 1 promotional poster",
+    aspect: '4:5',
+    software: ['Photoshop', 'Picsart'],
+  },
+  {
+    id: 'food-3',
+    categoryId: 'cafe-food-branding',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_3.28.46_AM_7965b7c2.jpeg',
+    alt: 'Spicy Bite Chilli Potato promotional food poster',
+    aspect: '4:5',
+    software: ['Photoshop', 'Picsart'],
+  },
+  {
+    id: 'food-4',
+    categoryId: 'cafe-food-branding',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_3.28.47_AM_ab545e6b.jpeg',
+    alt: "Neji's Kitchen Merry Christmas festive food poster",
+    aspect: '4:5',
+    software: ['Photoshop', 'Picsart'],
+  },
+  {
+    id: 'food-5',
+    categoryId: 'cafe-food-branding',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_3.28.47_AM__1__8f2472d0.jpeg',
+    alt: 'Wardiere Inc. Hot Noodles Buy 1 Get 1 Free food poster',
+    aspect: '4:5',
+    software: ['Photoshop', 'Picsart'],
+  },
+
+  // 03 — Commercial & Creative Designs
+  {
+    id: 'comm-1',
+    categoryId: 'commercial-creative',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_3.28.48_AM__1__48503b45.jpeg',
+    alt: 'Device Technologies gaming and tech accessories social media ad grid',
+    aspect: '4:5',
+    software: ['Photoshop', 'Picsart'],
+  },
+  {
+    id: 'comm-2',
+    categoryId: 'commercial-creative',
+    image: '/assets/aistudio/Picsart_26-12-15_03-33-17-481.jpg_4d85e8e1.jpeg',
+    alt: 'Quicklly Indian Groceries Delivered commercial advertisement',
+    aspect: '4:5',
+    software: ['Picsart', 'Photoshop'],
+  },
+  {
+    id: 'comm-3',
+    categoryId: 'commercial-creative',
+    image: '/assets/aistudio/Picsart_26-12-15_03-35-48-882.jpg_dc0ffcc5.jpeg',
+    alt: 'Rajesh Gold Palace Pvt. Ltd. jewelry brand commercial poster',
+    aspect: '4:5',
+    software: ['Picsart', 'Photoshop'],
+  },
+  {
+    id: 'comm-4',
+    categoryId: 'commercial-creative',
+    image: '/assets/aistudio/Picsart_26-12-15_03-33-45-003.jpg_b7e154de.jpeg',
+    alt: 'Vaseline conceptual skincare advertisement poster',
+    aspect: '4:5',
+    software: ['Picsart', 'Photoshop'],
+  },
+];
+

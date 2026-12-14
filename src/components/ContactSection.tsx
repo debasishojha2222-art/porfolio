@@ -43,40 +43,39 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResume }) 
   };
 
   return (
-    <footer id="contact" className="bg-[#19351C] text-white pt-20 pb-12 relative overflow-hidden">
+    <footer id="contact" className="bg-contact-green-gradient text-white pt-10 sm:pt-12 pb-8 relative overflow-hidden">
       
-      {/* Subtle organic radial glows */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 rounded-full bg-[#356B3D]/30 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/3 w-80 h-80 rounded-full bg-[#75A66B]/15 blur-3xl pointer-events-none" />
+      {/* Subtle organic paper grain */}
+      <div className="absolute inset-0 grain-overlay pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         
         {/* Top Header */}
-        <div className="max-w-3xl mb-16 space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-[#A8D59F] uppercase">
-            <span className="w-6 h-[2px] bg-[#75A66B]" />
+        <div className="max-w-3xl mb-8 space-y-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-[#D5E8BE] uppercase">
+            <span className="w-6 h-[2px] bg-[#A8D684]" />
             <span>Let's Create Together</span>
           </div>
-          <h2 className="font-heading text-4xl sm:text-6xl font-bold tracking-tight text-white uppercase leading-none">
+          <h2 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight text-white uppercase leading-none">
             GET IN TOUCH
           </h2>
-          <p className="text-base sm:text-lg text-emerald-100/80 font-normal leading-relaxed pt-1">
+          <p className="text-sm sm:text-base text-emerald-50/85 font-normal leading-relaxed">
             Have a project in mind, need high-converting thumbnails for your YouTube channel, or looking
             for a dedicated UI/UX designer and video editor? Let's connect.
           </p>
         </div>
 
         {/* 2-Column Contact Info + Form */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 pb-16 border-b border-white/10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-white/15">
           
           {/* Left Column: Direct Channels & Socials */}
-          <div className="lg:col-span-5 space-y-8">
+          <div className="lg:col-span-5 space-y-5">
             
             {/* Quick Cards */}
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               
               {/* Email Card */}
-              <div className="p-3.5 sm:p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-white/20 transition-all flex items-center justify-between gap-3 sm:gap-4">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white/10 border border-white/15 hover:border-white/30 transition-all flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
                   <div className="p-2.5 sm:p-3 rounded-xl bg-[#356B3D] text-white shrink-0">
                     <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -109,7 +108,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResume }) 
               </div>
 
               {/* WhatsApp & Phone Card */}
-              <div className="p-3.5 sm:p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-white/20 transition-all flex items-center justify-between gap-3 sm:gap-4">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white/10 border border-white/15 hover:border-white/30 transition-all flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
                   <div className="p-2.5 sm:p-3 rounded-xl bg-[#356B3D] text-white shrink-0">
                     <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -145,7 +144,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResume }) 
               </div>
 
               {/* Location Card */}
-              <div className="p-3.5 sm:p-5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 sm:gap-4">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white/10 border border-white/15 flex items-center gap-3">
                 <div className="p-2.5 sm:p-3 rounded-xl bg-[#356B3D] text-white shrink-0">
                   <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
@@ -231,11 +230,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResume }) 
           </div>
 
           {/* Right Column: Direct Inquiry Message Form */}
-          <div className="lg:col-span-7 bg-white/5 rounded-3xl p-6 sm:p-8 border border-white/10">
-            <h3 className="font-heading text-2xl font-bold tracking-tight text-white uppercase mb-2">
+          <div className="lg:col-span-7 bg-white/10 rounded-2xl p-5 sm:p-6 border border-white/18">
+            <h3 className="font-heading text-2xl font-bold tracking-tight text-white uppercase mb-1">
               Send a Direct Message
             </h3>
-            <p className="text-sm text-emerald-100/70 mb-6">
+            <p className="text-sm text-emerald-50/75 mb-4">
               Fill out this quick brief and I will get back to you within 24 hours.
             </p>
 
@@ -336,7 +335,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResume }) 
         </div>
 
         {/* Footer Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-100/60">
+        <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-emerald-50/70">
           <div>
             © 2026 <strong className="text-white">Debasish Ojha</strong>. All rights reserved.
           </div>
